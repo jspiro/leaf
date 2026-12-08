@@ -63,7 +63,13 @@ complete -c leaf -n __fish_use_subcommand -a sponsor -d 'Open the sponsor page i
 complete -c leaf -n __fish_use_subcommand -a sponsors -d 'Show everyone who sponsors leaf'
 complete -c leaf -n '__fish_seen_subcommand_from voice' -a 'en-US-EmmaMultilingualNeural en-US-AriaNeural en-US-GuyNeural en-GB-SoniaNeural en-GB-RyanNeural en-AU-NatashaNeural en-IN-NeerjaNeural' -d 'Voice'
 complete -c leaf -n __fish_use_subcommand -a 'board whiteboard' -d 'Draw on a whiteboard with the agent'
-complete -c leaf -n '__fish_use_subcommand; or __fish_seen_subcommand_from board whiteboard' -F -a '(__fish_complete_suffix .excalidraw)'
+complete -c leaf -n '__fish_seen_subcommand_from board whiteboard' -F -a '(__fish_complete_suffix .excalidraw)'
+# `leaf FILE` opens a file. Offer files before a command only once the word looks
+# like a path, so `leaf <tab>` lists the commands alone.
+function __leaf_path_word
+    string match -qr '^[./~]|/' -- (commandline -ct)
+end
+complete -c leaf -n '__fish_use_subcommand; and __leaf_path_word' -F
 complete -c leaf -n '__fish_seen_subcommand_from board whiteboard' -l export -r -F -a '(__fish_complete_suffix .png; __fish_complete_suffix .svg)' -d 'Save the board as a picture'
 complete -c leaf -n __fish_use_subcommand -a comments -d 'List saved diff comments'
 complete -c leaf -n '__fish_seen_subcommand_from comments' -l json -d 'Machine-readable JSON'
