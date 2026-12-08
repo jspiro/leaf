@@ -170,7 +170,7 @@ pub struct Options {
 }
 
 /// How changed lines are laid out; `i` switches between them.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Layout {
     /// Old code on the left, new code on the right.

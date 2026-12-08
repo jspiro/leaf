@@ -168,7 +168,7 @@ macro_rules! usage {
        leaf font --pick         pick a font, shown in open readers as you move
        leaf agents              pick the installed agent questions go to
        leaf ui [dither | classic | toggle]   show or switch the dithered look (classic: as before)
-       leaf config [path | check | keys]   where settings live, whether they read, every key and its action
+       leaf config [path | check | keys | defaults [--no-keys]]   where settings live, whether they read, every key, every setting at its default
        leaf version             print the installed version
        leaf upgrade [--check]   install the newest release (--check: only say if there is one)
        leaf sponsor             open leaf's sponsor page in the browser
@@ -517,6 +517,10 @@ fn config_command(args: &[String]) -> ExitCode {
             println!("{enabled}");
             ExitCode::SUCCESS
         }
+        [what] if what == "defaults" => print_defaults(&shown(), true),
+        [what, flag] if what == "defaults" && flag == "--no-keys" => {
+            print_defaults(&shown(), false)
+        }
         [what] if what == "keys" => {
             println!(
                 "# Every key table leaf reads from {}, with each action at its\n\
@@ -528,8 +532,30 @@ fn config_command(args: &[String]) -> ExitCode {
             ExitCode::SUCCESS
         }
         _ => {
-            eprintln!("Usage: leaf config path | check | keys");
+            eprintln!("Usage: leaf config path | check | keys | defaults [--no-keys]");
             ExitCode::from(2)
+        }
+    }
+}
+
+/// `leaf config defaults`: every setting at its default, then the key tables
+/// unless `--no-keys` leaves them out.
+fn print_defaults(path: &str, keys: bool) -> ExitCode {
+    match config::Config::defaults_toml(keys) {
+        Ok(defaults) => {
+            println!(
+                "# Every setting leaf reads from {path}, at its default. Copy the\n\
+                 # lines you want to change; settings left out keep these values.\n\
+                 # [translate] and [[agents]] have no defaults; see the README.\n"
+            );
+            print!("{defaults}");
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!(
+                "leaf: couldn't print the default settings ({error}). Run `leaf config keys` for the key tables."
+            );
+            ExitCode::FAILURE
         }
     }
 }

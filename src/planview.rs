@@ -105,7 +105,7 @@ enum Listed {
 
 /// `[plan] jump`: where `]`, `[`, `D` and the other block jumps leave the
 /// block they land on.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Jump {
     /// Scroll only as far as it takes to show the block's first line.
