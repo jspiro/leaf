@@ -1,5 +1,5 @@
-# Completions for leaf. Install: copy to a directory nushell autoloads, e.g.
-#   cp completions/leaf.nu ($nu.user-autoload-dirs | first)
+# Completions for leaf. Install: write them to a directory nushell autoloads, e.g.
+#   leaf completion nushell | save -f ($nu.user-autoload-dirs | first | path join leaf.nu)
 # or add `use /path/to/completions/leaf.nu *` to your config.nu.
 
 def "nu-complete leaf refs" [] {
@@ -11,6 +11,22 @@ def "nu-complete leaf refs" [] {
 
 def "nu-complete leaf types" [] {
   [md rst html txt]
+}
+
+def "nu-complete leaf ui" [] {
+  [dither classic toggle]
+}
+
+def "nu-complete leaf config" [] {
+  [path check keys]
+}
+
+def "nu-complete leaf sim" [] {
+  [install list open info snapshot screenshot tap swipe scroll type fill key button wait apps launch open-url help]
+}
+
+def "nu-complete leaf shells" [] {
+  [fish zsh nushell powershell]
 }
 
 def "nu-complete leaf font" [] {
@@ -142,6 +158,27 @@ export extern "leaf rex install" []
 
 # Remove the Rex command palette actions
 export extern "leaf rex uninstall" []
+
+# Open and drive iOS and Android simulators
+export extern "leaf sim" [
+  action?: string@"nu-complete leaf sim"
+  ...args: string
+]
+
+# Show or switch the dithered look
+export extern "leaf ui" [
+  look?: string@"nu-complete leaf ui"
+]
+
+# Where settings live, whether they read, every key and its action
+export extern "leaf config" [
+  action?: string@"nu-complete leaf config"
+]
+
+# Print shell completions
+export extern "leaf completion" [
+  shell?: string@"nu-complete leaf shells"
+]
 
 # Show or set the voice that reads aloud
 export extern "leaf voice" [
