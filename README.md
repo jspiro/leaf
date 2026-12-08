@@ -32,7 +32,16 @@ From source (Linux also needs `build-essential cmake pkg-config libclang-dev lib
 cargo install leaf-reader
 ```
 
-`leaf upgrade` updates in place (Homebrew installs are left to `brew upgrade`). Shell completions are in `completions/` (fish: `leaf.fish`, zsh: `_leaf`, nushell: `leaf.nu`, PowerShell: `leaf.ps1`).
+`leaf upgrade` updates in place (Homebrew installs are left to `brew upgrade`).
+
+Homebrew installs shell completions for fish, zsh and PowerShell. Otherwise, `leaf completion <shell>` prints them for fish, zsh, nushell or PowerShell. Write them where your shell loads completions, and write them again after an upgrade:
+
+```sh
+leaf completion fish > ~/.config/fish/completions/leaf.fish
+leaf completion zsh > ~/.zsh/completions/_leaf   # a directory on $fpath
+```
+
+The scripts are also in `completions/`.
 
 ## Reading
 

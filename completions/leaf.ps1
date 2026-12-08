@@ -1,5 +1,5 @@
 # Completions for leaf. Install: add this line to your $PROFILE:
-#   . /path/to/completions/leaf.ps1
+#   leaf completion powershell | Out-String | Invoke-Expression
 # When nothing here matches, PowerShell completes file names.
 
 Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
@@ -19,6 +19,10 @@ Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
         'comments'   = 'List saved diff comments'
         'ask'        = 'Ask an open agent about selected text'
         'rex'        = 'Add or remove the Rex command palette actions'
+        'sim'        = 'Open and drive iOS and Android simulators'
+        'completion' = 'Print shell completions'
+        'ui'         = 'Show or switch the dithered look'
+        'config'     = 'Where settings live, whether they read, every key'
         'voice'      = 'Show or set the voice that reads aloud'
         'voices'     = 'Pick a voice from every voice there is'
         'font'       = 'Choose a reader font'
@@ -137,6 +141,10 @@ Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
         }
         'browser' { if ($rest.Count -eq 0) { & $matching @('bar') | ForEach-Object { & $result $_ 'The overlay address bar' } } }
         'font' { if ($rest.Count -eq 0) { & $matching @('list', 'select', 'reset') | ForEach-Object { & $result $_ 'Font action' } } }
+        'sim' { if ($rest.Count -eq 0) { & $matching @('install', 'list', 'open', 'info', 'snapshot', 'screenshot', 'tap', 'swipe', 'scroll', 'type', 'fill', 'key', 'button', 'wait', 'apps', 'launch', 'open-url', 'help') | ForEach-Object { & $result $_ 'Simulator command' } } }
+        'ui' { if ($rest.Count -eq 0) { & $matching @('dither', 'classic', 'toggle') | ForEach-Object { & $result $_ 'Look' } } }
+        'config' { if ($rest.Count -eq 0) { & $matching @('path', 'check', 'keys') | ForEach-Object { & $result $_ 'Settings' } } }
+        'completion' { if ($rest.Count -eq 0) { & $matching @('fish', 'zsh', 'nushell', 'powershell') | ForEach-Object { & $result $_ 'Shell' } } }
         'voice' { if ($rest.Count -eq 0) { & $matching $voices | ForEach-Object { & $result $_ 'Voice' } } }
     }
 }

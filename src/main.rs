@@ -18,6 +18,7 @@ mod browserview;
 mod captions;
 mod chart;
 mod comment;
+mod completion;
 mod config;
 mod csvfile;
 mod database;
@@ -169,6 +170,7 @@ macro_rules! usage {
        leaf agents              pick the installed agent questions go to
        leaf ui [dither | classic | toggle]   show or switch the dithered look (classic: as before)
        leaf config [path | check | keys]   where settings live, whether they read, every key and its action
+       leaf completion <shell>  print completions for fish, zsh, nushell or powershell
        leaf version             print the installed version
        leaf upgrade [--check]   install the newest release (--check: only say if there is one)
        leaf sponsor             open leaf's sponsor page in the browser
@@ -669,6 +671,7 @@ fn main() -> ExitCode {
         }
         "ui" => ui_command(rest),
         "config" => config_command(rest),
+        "completion" => completion::command(rest),
         "board" | "whiteboard" => match rest {
             [] => match board::fresh_path(Path::new(".")) {
                 Ok(path) => board_command(&path),

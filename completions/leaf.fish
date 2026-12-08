@@ -1,4 +1,4 @@
-# Completions for leaf. Install: ln -s (pwd)/completions/leaf.fish ~/.config/fish/completions/
+# Completions for leaf. Install: leaf completion fish > ~/.config/fish/completions/leaf.fish
 complete -c leaf -f
 complete -c leaf -n __fish_use_subcommand -a open -d 'Read a PDF, office file, markdown file, HTML page, text file or web page'
 # Any text file opens too, so every file is offered.
@@ -48,7 +48,19 @@ complete -c leaf -n __fish_use_subcommand -a font -d 'Choose a reader font'
 complete -c leaf -n '__fish_seen_subcommand_from font; and not __fish_seen_subcommand_from list select reset --pick' -a 'list select reset --pick'
 complete -c leaf -n __fish_use_subcommand -a play -d 'Play a song from a link or found by name'
 complete -c leaf -n '__fish_seen_subcommand_from play' -F -d 'Link, words or audio file'
+complete -c leaf -n __fish_use_subcommand -a completion -d 'Print shell completions'
+complete -c leaf -n '__fish_seen_subcommand_from completion' -a 'fish zsh nushell powershell' -d 'Shell'
 complete -c leaf -n __fish_use_subcommand -a voice -d 'Show or set the voice that reads aloud'
+complete -c leaf -n __fish_use_subcommand -a voices -d 'Pick a voice from every voice there is'
+complete -c leaf -n __fish_use_subcommand -a ui -d 'Show or switch the dithered look'
+complete -c leaf -n '__fish_seen_subcommand_from ui' -a 'dither classic toggle' -d 'Look'
+complete -c leaf -n __fish_use_subcommand -a config -d 'Where settings live, whether they read, every key'
+complete -c leaf -n '__fish_seen_subcommand_from config' -a 'path check keys' -d 'Settings'
+complete -c leaf -n __fish_use_subcommand -a version -d 'Print the installed version'
+complete -c leaf -n __fish_use_subcommand -a upgrade -d 'Install the newest release'
+complete -c leaf -n '__fish_seen_subcommand_from upgrade update' -l check -d 'Only say if there is a newer release'
+complete -c leaf -n __fish_use_subcommand -a sponsor -d 'Open the sponsor page in the browser'
+complete -c leaf -n __fish_use_subcommand -a sponsors -d 'Show everyone who sponsors leaf'
 complete -c leaf -n '__fish_seen_subcommand_from voice' -a 'en-US-EmmaMultilingualNeural en-US-AriaNeural en-US-GuyNeural en-GB-SoniaNeural en-GB-RyanNeural en-AU-NatashaNeural en-IN-NeerjaNeural' -d 'Voice'
 complete -c leaf -n __fish_use_subcommand -a 'board whiteboard' -d 'Draw on a whiteboard with the agent'
 complete -c leaf -n '__fish_use_subcommand; or __fish_seen_subcommand_from board whiteboard' -F -a '(__fish_complete_suffix .excalidraw)'

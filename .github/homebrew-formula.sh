@@ -60,6 +60,7 @@ class Leaf < Formula
   def install
     bin.install "leaf"
     prefix.install "LICENSE.assimp"
+    generate_completions_from_executable(bin/"leaf", "completion", shells: [:fish, :zsh, :pwsh])
   end
 
   test do

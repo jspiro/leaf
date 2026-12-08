@@ -1,6 +1,6 @@
 #compdef leaf
-# Completions for leaf. Install: copy to a directory on $fpath, e.g.
-#   cp completions/_leaf ~/.zsh/completions/   (then: fpath=(~/.zsh/completions $fpath); autoload -U compinit && compinit)
+# Completions for leaf. Install: write them to a directory on $fpath, e.g.
+#   leaf completion zsh > ~/.zsh/completions/_leaf   (then: fpath=(~/.zsh/completions $fpath); autoload -U compinit && compinit)
 
 _leaf_refs() {
   local -a refs
@@ -36,6 +36,9 @@ _leaf() {
     'comments:List saved diff comments'
     'ask:Ask an open agent about selected text'
     'rex:Add or remove the Rex command palette actions'
+    'completion:Print shell completions'
+    'ui:Show or switch the dithered look'
+    'config:Where settings live, whether they read, every key'
     'voice:Show or set the voice that reads aloud'
     'voices:Pick a voice from every voice there is'
     'font:Choose a reader font'
@@ -156,6 +159,15 @@ _leaf() {
       ;;
     upgrade | update)
       _arguments '--check[only say if there is a newer release]'
+      ;;
+    completion)
+      _arguments '1:shell:(fish zsh nushell powershell)'
+      ;;
+    ui)
+      _arguments '1:look:(dither classic toggle)'
+      ;;
+    config)
+      _arguments '1:action:(path check keys)'
       ;;
   esac
 }
