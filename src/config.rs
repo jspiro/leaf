@@ -1,7 +1,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::audiokeys::{AudioAction, AudioLibraryAction};
 use crate::boardkeys::BoardAction;
@@ -36,6 +36,34 @@ pub struct Config {
 }
 
 impl Config {
+    /// Every settings table at its defaults, as TOML: `leaf config defaults`.
+    /// `[translate]` and `[[agents]]` have no defaults, so they're left out,
+    /// and so is `[diff] layout`, since leaving it out means "the layout last
+    /// used". With `keys`, the key tables follow, from `KeysConfig::defaults_toml`,
+    /// so the settings people change most come first.
+    pub fn defaults_toml(keys: bool) -> Result<String, toml::ser::Error> {
+        #[derive(Serialize)]
+        struct Defaults {
+            reader: ReaderConfig,
+            diff: DiffConfig,
+            outline: OutlineConfig,
+            plan: PlanConfig,
+            simulator: SimulatorConfig,
+        }
+        let config = Self::default();
+        let settings = toml::to_string(&Defaults {
+            reader: config.reader,
+            diff: config.diff,
+            outline: config.outline,
+            plan: config.plan,
+            simulator: config.simulator,
+        })?;
+        if !keys {
+            return Ok(settings);
+        }
+        Ok(format!("{settings}\n{}", KeysConfig::defaults_toml()))
+    }
+
     /// What translates a page, or `None` when `[translate]` isn't set.
     pub fn translate_engine(&self) -> Result<Option<crate::translate::Engine>, String> {
         self.translate
@@ -88,13 +116,13 @@ fn check_agents(agents: &[AgentConfig]) -> Result<(), String> {
 
 /// `[simulator]`: the iOS Simulator pane, on macOS. `leaf sim install`
 /// downloads its models and turns it on; Rex's palette offers it only then.
-#[derive(Debug, Default, Clone, Copy, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SimulatorConfig {
     pub enabled: bool,
 }
 
-#[derive(Debug, Default, Clone, Copy, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct PlanConfig {
     /// Where `]`, `[` and the other block jumps leave the block they land on.
@@ -104,7 +132,7 @@ pub struct PlanConfig {
     pub scrolloff: usize,
 }
 
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct DiffConfig {
     /// The layout a diff opens in. Left out, it opens in the one last used;
@@ -126,7 +154,7 @@ impl Default for DiffConfig {
     }
 }
 
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct OutlineConfig {
     /// The sidebar's width when it first opens, in columns.
@@ -210,7 +238,7 @@ fn keys_with_layout<'de, D: serde::Deserializer<'de>>(
     KeysConfig::deserialize(deserializer).map(KeysConfig::share_layout)
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ReaderConfig {
     pub max_width: u16,
@@ -468,6 +496,27 @@ impl KeysConfig {
 #[cfg(test)]
 mod tests {
     use super::{Config, simulator_enabled_in, table_name, with_simulator_enabled};
+
+    #[test]
+    fn the_printed_settings_read_back_as_the_defaults() {
+        let printed = Config::defaults_toml(true).expect("defaults serialize");
+        let read: Config = toml::from_str(&printed).expect("printed defaults parse");
+        let default = Config::default();
+        assert_eq!(read.reader.max_width, default.reader.max_width);
+        assert_eq!(read.reader.max_image_rows, default.reader.max_image_rows);
+        assert_eq!(read.outline.width, default.outline.width);
+        assert_eq!(read.plan.scrolloff, default.plan.scrolloff);
+        assert!(read.diff.auto_refresh && read.diff.layout.is_none());
+        assert_eq!(read.keys, default.keys);
+    }
+
+    #[test]
+    fn defaults_without_keys_leave_out_every_key_table() {
+        let printed = Config::defaults_toml(false).expect("defaults serialize");
+        assert!(printed.contains("[reader]") && printed.contains("[plan]"));
+        assert!(!printed.contains("[keys"));
+        toml::from_str::<Config>(&printed).expect("printed defaults parse");
+    }
 
     #[test]
     fn custom_agents_validate_executable_names_and_prompt_arguments() {
