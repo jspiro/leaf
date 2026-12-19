@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `leaf completion <shell>` prints shell completions for fish, zsh, nushell or PowerShell. Homebrew installs the fish, zsh and PowerShell completions with leaf. Every script now offers every command in `leaf --help`.
+
 ## 0.22.1
 
 - The Markdown reader renders local and inline SVGs at the displayed width, up to the existing size limit (#199).

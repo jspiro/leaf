@@ -1,5 +1,5 @@
 # Completions for leaf. Install: add this line to your $PROFILE:
-#   . /path/to/completions/leaf.ps1
+#   leaf completion powershell | Out-String | Invoke-Expression
 # When nothing here matches, PowerShell completes file names.
 
 Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
@@ -10,6 +10,7 @@ Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
         'docs'       = 'Read documentation by name, topic or URL'
         'play'       = 'Play a song from a link or found by name'
         'diff'       = 'Review a diff'
+        'git'        = 'Review, stage and commit changes in a Git worktree'
         'pr'         = 'Pull requests and issues that concern you'
         'plan'       = 'Review a plan block by block and send a verdict'
         'review'     = 'Review changes file by file and send a verdict'
@@ -17,6 +18,8 @@ Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
         'extension'  = 'Manage built-in and community extensions'
         'config'     = 'Show where settings live, check them, or print examples'
         'browser'    = 'Open Terminal Browser in this pane'
+        'sim'        = 'Open and drive iOS and Android simulators'
+        'design'     = 'Open and check .leaf designs on a canvas'
         'board'      = 'Draw on a whiteboard with the agent'
         'whiteboard' = 'Draw on a whiteboard with the agent'
         'comments'   = 'List saved diff comments'
@@ -26,6 +29,8 @@ Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
         'voices'     = 'Pick a voice from every voice there is'
         'font'       = 'Choose a reader font'
         'agents'     = 'Pick the installed agent questions go to'
+        'ui'         = 'Show or switch the dithered look'
+        'completion' = 'Print shell completions'
         'version'    = 'Print the installed version'
         'upgrade'    = 'Install the newest release'
         'sponsor'    = 'Open the sponsor page in the browser'
@@ -216,6 +221,16 @@ Register-ArgumentCompleter -Native -CommandName leaf -ScriptBlock {
                 & $matching @('translate') | ForEach-Object { & $result $_ 'Print an example [translate] table' }
             }
         }
+        'git' { if ($rest.Count -eq 0) { & $matching @('status', 'handoff', 'propose') | ForEach-Object { & $result $_ 'Git action' } } }
+        'sim' {
+            if ($rest.Count -eq 0) {
+                & $matching @('install', 'list', 'open', 'info', 'snapshot', 'screenshot', 'tap', 'swipe', 'scroll', 'type', 'fill', 'key', 'button', 'wait', 'apps', 'launch', 'open-url', 'help') |
+                    ForEach-Object { & $result $_ 'Simulator command' }
+            }
+        }
+        'design' { if ($rest.Count -eq 0) { & $matching @('new', 'check', 'tree', 'comments', 'shot') | ForEach-Object { & $result $_ 'Design action' } } }
+        'ui' { if ($rest.Count -eq 0) { & $matching @('dither', 'classic', 'toggle') | ForEach-Object { & $result $_ 'Look' } } }
+        'completion' { if ($rest.Count -eq 0) { & $matching @('fish', 'zsh', 'nushell', 'powershell') | ForEach-Object { & $result $_ 'Shell' } } }
         'font' { if ($rest.Count -eq 0) { & $matching @('list', 'select', 'reset') | ForEach-Object { & $result $_ 'Font action' } } }
         'voice' { if ($rest.Count -eq 0) { & $matching $voices | ForEach-Object { & $result $_ 'Voice' } } }
     }

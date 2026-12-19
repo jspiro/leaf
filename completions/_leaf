@@ -1,5 +1,7 @@
 #compdef leaf
-# Completions for leaf. Install: copy to a directory on $fpath, e.g.
+# Completions for leaf. Install: add `source <(leaf completion zsh)` to ~/.zshrc after compinit,
+# or save `leaf completion zsh` as _leaf in a directory on $fpath,
+# or copy this file to a directory on $fpath, e.g.
 #   cp completions/_leaf ~/.zsh/completions/   (then: fpath=(~/.zsh/completions $fpath); autoload -U compinit && compinit)
 
 _leaf_refs() {
@@ -62,6 +64,8 @@ _leaf() {
     'voices:Pick a voice from every voice there is'
     'font:Choose a reader font'
     'agents:Pick the installed agent questions go to'
+    'ui:Show or switch the dithered look'
+    'completion:Print shell completions'
     'version:Print the installed version'
     'upgrade:Install the newest release'
     'sponsor:Open the sponsor page in the browser'
@@ -231,10 +235,22 @@ _leaf() {
         en-US-EmmaMultilingualNeural en-US-AriaNeural en-US-GuyNeural \
         en-GB-SoniaNeural en-GB-RyanNeural en-AU-NatashaNeural en-IN-NeerjaNeural
       ;;
+    ui)
+      _arguments '1:look:(dither classic toggle)'
+      ;;
+    completion)
+      _arguments '1:shell:(fish zsh nushell powershell)'
+      ;;
     upgrade | update)
       _arguments '--check[only say if there is a newer release]'
       ;;
   esac
 }
 
-_leaf "$@"
+# Autoloaded from $fpath, the file is the body of _leaf. Sourced, as in
+# `source <(leaf completion zsh)`, it registers _leaf for leaf instead.
+if [[ $funcstack[1] == _leaf ]]; then
+  _leaf "$@"
+else
+  compdef _leaf leaf
+fi
