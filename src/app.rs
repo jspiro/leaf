@@ -74,6 +74,7 @@ mod captions;
 #[path = "../extensions/builtin/office/chart.rs"]
 mod chart;
 mod comment;
+mod completion;
 mod config;
 #[path = "../extensions/builtin/sheets/csvfile.rs"]
 mod csvfile;
@@ -308,154 +309,161 @@ fn picker_usage(enabled: impl Fn(Feature) -> bool) -> String {
     }
 }
 
+/// Each command line of `leaf --help`, with the feature that has to be enabled
+/// for it to show. The completion scripts offer every one of them.
+const USAGE_COMMANDS: &[(Option<Feature>, &str)] = &[
+    (
+        Some(Reader),
+        "[open] --type <md | rst | html | txt | language> <file>   read a file in a format its name doesn't show",
+    ),
+    (
+        Some(Browser),
+        "[open] --browser | --reader <file>   open a file in leaf browser or the reader, whatever [reader] pdf and html say",
+    ),
+    (
+        Some(Models),
+        "open --model <file>   open a local file as a 3D model on macOS or Linux",
+    ),
+    (
+        Some(Docs),
+        "docs [--here] <name | url> [topic ...]   read documentation, F searches topics",
+    ),
+    (
+        Some(Diff),
+        "diff [options] [path | revision | pull request or merge request url]",
+    ),
+    (
+        Some(Git),
+        "git [path]          stage, review and commit changes in a Git worktree",
+    ),
+    (
+        Some(Pr),
+        "pr [number | owner/repo#number | url]   browse your queue or the current repository; a link opens a pull request or issue",
+    ),
+    (
+        Some(Audio),
+        "play <file | link | words>   play an audio file, a song from YouTube, YouTube Music, SoundCloud, Bandcamp or a Spotify link, or the best match for the words",
+    ),
+    (
+        Some(Browser),
+        "browser [--webkit | --overlay] [URL]   open Terminal Browser, with built-in WebKit modes on macOS",
+    ),
+    (
+        Some(Browser),
+        "browser setup     offer to install Terminal Browser",
+    ),
+    (
+        Some(Browser),
+        "browser bar [minimal | full | toggle]   set the built-in WebKit browser's address bar mode",
+    ),
+    (
+        Some(Sim),
+        "sim [install | list | open <udid> | tap | swipe | type | screenshot | …]   iOS and Android simulators in Rex (leaf sim help)",
+    ),
+    (
+        Some(Plan),
+        "plan [--wait | --print] <plan.md>   review a plan block by block and send the verdict",
+    ),
+    (
+        Some(Review),
+        "review [--wait | --print] [diff options] [source]   review changes file by file and send the verdict",
+    ),
+    (
+        Some(Agents),
+        "agent setup [--yes] [--dry-run]   set up agents, skills and plan review hooks",
+    ),
+    (
+        Some(Design),
+        "design <file.leaf>   show an HTML/CSS design on a canvas, inspect layers and comment for the agent, on macOS",
+    ),
+    (
+        Some(Design),
+        "design new | check | tree | comments <file.leaf>   start, check, outline or print a design's comments",
+    ),
+    (
+        Some(Board),
+        "board [file.excalidraw]   draw on a whiteboard with the agent (default: a new board-<words>.excalidraw here)",
+    ),
+    (
+        Some(Board),
+        "board <file.excalidraw> --export <out.png | out.svg>   save the board as a picture",
+    ),
+    (Some(Diff), "comments [--json]"),
+    (
+        Some(Agents),
+        "ask --title <name> [--question <text>]   (selection on stdin)",
+    ),
+    (
+        None,
+        "rex install | uninstall   add leaf to Rex's command palette",
+    ),
+    (
+        Some(Reader),
+        "rex links on | off  open Markdown cmd-clicked in Rex in a Leaf pane beside, on macOS",
+    ),
+    (
+        Some(Aloud),
+        "voice [name]        show or set the voice that reads aloud",
+    ),
+    (
+        Some(Aloud),
+        "voices              pick a voice from every voice there is",
+    ),
+    (
+        Some(Reader),
+        "font list           list installed reader fonts",
+    ),
+    (
+        Some(Reader),
+        "font select <font>  use an installed font by name or ID",
+    ),
+    (Some(Reader), "font reset          use the terminal font"),
+    (
+        Some(Reader),
+        "font --pick         pick a font, shown in open readers as you move",
+    ),
+    (
+        Some(Agents),
+        "agents              pick the installed agent questions go to",
+    ),
+    (
+        None,
+        "ui [dither | classic | toggle]   show or switch the dithered look (classic: as before)",
+    ),
+    (
+        None,
+        "config [path | check | keys | translate]   where settings live, whether they read, keys, translation setup",
+    ),
+    (
+        None,
+        "extension list | info | install | run | disable | enable | remove | update | rollback | cleanup | check | profile | manage",
+    ),
+    (
+        None,
+        "open extensions     find, install and manage extensions",
+    ),
+    (
+        None,
+        "completion <shell>  print completions for fish, zsh, nushell or powershell",
+    ),
+    (None, "version             print the installed version"),
+    (
+        None,
+        "upgrade [--check]   install the newest release (--check: only say if there is one)",
+    ),
+    (
+        Some(Sponsors),
+        "sponsor             open leaf's sponsor page in the browser",
+    ),
+    (
+        Some(Sponsors),
+        "sponsors            everyone who sponsors leaf",
+    ),
+];
+
 fn usage() -> String {
     let mut usage = picker_usage(Feature::enabled);
-    let commands = [
-        (
-            Some(Reader),
-            "[open] --type <md | rst | html | txt | language> <file>   read a file in a format its name doesn't show",
-        ),
-        (
-            Some(Browser),
-            "[open] --browser | --reader <file>   open a file in leaf browser or the reader, whatever [reader] pdf and html say",
-        ),
-        (
-            Some(Models),
-            "open --model <file>   open a local file as a 3D model on macOS or Linux",
-        ),
-        (
-            Some(Docs),
-            "docs [--here] <name | url> [topic ...]   read documentation, F searches topics",
-        ),
-        (
-            Some(Diff),
-            "diff [options] [path | revision | pull request or merge request url]",
-        ),
-        (
-            Some(Git),
-            "git [path]          stage, review and commit changes in a Git worktree",
-        ),
-        (
-            Some(Pr),
-            "pr [number | owner/repo#number | url]   browse your queue or the current repository; a link opens a pull request or issue",
-        ),
-        (
-            Some(Audio),
-            "play <file | link | words>   play an audio file, a song from YouTube, YouTube Music, SoundCloud, Bandcamp or a Spotify link, or the best match for the words",
-        ),
-        (
-            Some(Browser),
-            "browser [--webkit | --overlay] [URL]   open Terminal Browser, with built-in WebKit modes on macOS",
-        ),
-        (
-            Some(Browser),
-            "browser setup     offer to install Terminal Browser",
-        ),
-        (
-            Some(Browser),
-            "browser bar [minimal | full | toggle]   set the built-in WebKit browser's address bar mode",
-        ),
-        (
-            Some(Sim),
-            "sim [install | list | open <udid> | tap | swipe | type | screenshot | …]   iOS and Android simulators in Rex (leaf sim help)",
-        ),
-        (
-            Some(Plan),
-            "plan [--wait | --print] <plan.md>   review a plan block by block and send the verdict",
-        ),
-        (
-            Some(Review),
-            "review [--wait | --print] [diff options] [source]   review changes file by file and send the verdict",
-        ),
-        (
-            Some(Agents),
-            "agent setup [--yes] [--dry-run]   set up agents, skills and plan review hooks",
-        ),
-        (
-            Some(Design),
-            "design <file.leaf>   show an HTML/CSS design on a canvas, inspect layers and comment for the agent, on macOS",
-        ),
-        (
-            Some(Design),
-            "design new | check | tree | comments <file.leaf>   start, check, outline or print a design's comments",
-        ),
-        (
-            Some(Board),
-            "board [file.excalidraw]   draw on a whiteboard with the agent (default: a new board-<words>.excalidraw here)",
-        ),
-        (
-            Some(Board),
-            "board <file.excalidraw> --export <out.png | out.svg>   save the board as a picture",
-        ),
-        (Some(Diff), "comments [--json]"),
-        (
-            Some(Agents),
-            "ask --title <name> [--question <text>]   (selection on stdin)",
-        ),
-        (
-            None,
-            "rex install | uninstall   add leaf to Rex's command palette",
-        ),
-        (
-            Some(Reader),
-            "rex links on | off  open Markdown cmd-clicked in Rex in a Leaf pane beside, on macOS",
-        ),
-        (
-            Some(Aloud),
-            "voice [name]        show or set the voice that reads aloud",
-        ),
-        (
-            Some(Aloud),
-            "voices              pick a voice from every voice there is",
-        ),
-        (
-            Some(Reader),
-            "font list           list installed reader fonts",
-        ),
-        (
-            Some(Reader),
-            "font select <font>  use an installed font by name or ID",
-        ),
-        (Some(Reader), "font reset          use the terminal font"),
-        (
-            Some(Reader),
-            "font --pick         pick a font, shown in open readers as you move",
-        ),
-        (
-            Some(Agents),
-            "agents              pick the installed agent questions go to",
-        ),
-        (
-            None,
-            "ui [dither | classic | toggle]   show or switch the dithered look (classic: as before)",
-        ),
-        (
-            None,
-            "config [path | check | keys | translate]   where settings live, whether they read, keys, translation setup",
-        ),
-        (
-            None,
-            "extension list | info | install | run | disable | enable | remove | update | rollback | cleanup | check | profile | manage",
-        ),
-        (
-            None,
-            "open extensions     find, install and manage extensions",
-        ),
-        (None, "version             print the installed version"),
-        (
-            None,
-            "upgrade [--check]   install the newest release (--check: only say if there is one)",
-        ),
-        (
-            Some(Sponsors),
-            "sponsor             open leaf's sponsor page in the browser",
-        ),
-        (
-            Some(Sponsors),
-            "sponsors            everyone who sponsors leaf",
-        ),
-    ];
-    for (owner, command) in commands {
+    for &(owner, command) in USAGE_COMMANDS {
         if owner.is_none_or(Feature::enabled) {
             usage.push_str("\n       leaf ");
             usage.push_str(command);
@@ -770,6 +778,7 @@ pub fn launch(linked: Option<Dispatcher>) -> ExitCode {
         },
         "ui" => ui_command(rest),
         "config" => config_command(rest),
+        "completion" => completion::command(rest),
         "rex" | "plugin" => plugin_command(rest),
         "version" | "--version" | "-V" => {
             // Older macOS upgraders already run this hook on the new binary.

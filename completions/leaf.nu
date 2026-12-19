@@ -1,4 +1,5 @@
-# Completions for leaf. Install: copy to a directory nushell autoloads, e.g.
+# Completions for leaf. Install: leaf completion nushell | save -f ($nu.user-autoload-dirs | first | path join leaf.nu)
+# or copy this file to a directory nushell autoloads, e.g.
 #   cp completions/leaf.nu ($nu.user-autoload-dirs | first)
 # or add `use /path/to/completions/leaf.nu *` to your config.nu.
 
@@ -49,6 +50,26 @@ def "nu-complete leaf run" [] {
 
 def "nu-complete leaf profiles" [] {
   [standard reader custom]
+}
+
+def "nu-complete leaf git" [] {
+  {completions: [status handoff propose], fallback: true}
+}
+
+def "nu-complete leaf sim" [] {
+  [install list open info snapshot screenshot tap swipe scroll type fill key button wait apps launch open-url help]
+}
+
+def "nu-complete leaf design" [] {
+  {completions: [new check tree comments shot], fallback: true}
+}
+
+def "nu-complete leaf ui" [] {
+  [dither classic toggle]
+}
+
+def "nu-complete leaf shells" [] {
+  [fish zsh nushell powershell]
 }
 
 def "nu-complete leaf voices" [] {
@@ -279,6 +300,35 @@ export extern "leaf rex uninstall" []
 # Show or set the voice that reads aloud
 export extern "leaf voice" [
   voice?: string@"nu-complete leaf voices"
+]
+
+# Review, stage and commit changes in a Git worktree
+export extern "leaf git" [
+  action?: path@"nu-complete leaf git" # status, handoff, propose or a worktree
+  ...args: string
+]
+
+# Open and drive iOS and Android simulators
+export extern "leaf sim" [
+  --device: string           # Choose a device
+  action?: string@"nu-complete leaf sim"
+  ...args: string
+]
+
+# Open and check .leaf designs on a canvas
+export extern "leaf design" [
+  action?: path@"nu-complete leaf design" # new, check, tree, comments, shot or a .leaf file
+  ...args: string
+]
+
+# Show or switch the dithered look
+export extern "leaf ui" [
+  look?: string@"nu-complete leaf ui"
+]
+
+# Print shell completions
+export extern "leaf completion" [
+  shell: string@"nu-complete leaf shells"
 ]
 
 # Pick a voice from every voice there is
