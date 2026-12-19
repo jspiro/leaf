@@ -93,7 +93,13 @@ complete -c leaf -n '__leaf_command design; and __fish_seen_subcommand_from shot
 complete -c leaf -n '__leaf_command design; and __fish_seen_subcommand_from shot' -l light -d 'Light theme'
 complete -c leaf -n '__leaf_command design; and __fish_seen_subcommand_from shot' -l dark -d 'Dark theme'
 complete -c leaf -n __fish_use_subcommand -a 'board whiteboard' -d 'Draw on a whiteboard with the agent'
-complete -c leaf -n '__fish_use_subcommand; or __leaf_command board whiteboard' -F -a '(__fish_complete_suffix .excalidraw)'
+complete -c leaf -n '__leaf_command board whiteboard' -F -a '(__fish_complete_suffix .excalidraw)'
+# `leaf FILE` opens a file, but `leaf <tab>` lists only commands. Files are
+# offered before a command once the word looks like a path.
+function __leaf_path_word
+    string match -qr '^[./~]|/' -- (commandline -ct)
+end
+complete -c leaf -n '__fish_use_subcommand; and __leaf_path_word' -F
 complete -c leaf -n '__leaf_command board whiteboard' -l export -r -F -a '(__fish_complete_suffix .png; __fish_complete_suffix .svg)' -d 'Save the board as a picture'
 complete -c leaf -n __fish_use_subcommand -a comments -d 'List saved diff comments'
 complete -c leaf -n '__leaf_command comments' -l json -d 'Machine-readable JSON'
