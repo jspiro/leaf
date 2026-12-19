@@ -12,7 +12,7 @@ Usage:
 
 Shells:
   fish        leaf completion fish > ~/.config/fish/completions/leaf.fish
-  zsh         leaf completion zsh > \"${fpath[1]}/_leaf\"
+  zsh         source <(leaf completion zsh)   (add to ~/.zshrc, after compinit)
   nushell     leaf completion nushell | save -f ($nu.user-autoload-dirs | first | path join leaf.nu)
   powershell  leaf completion powershell | Out-String | Invoke-Expression   (add to $PROFILE)
 ";
@@ -93,6 +93,15 @@ mod tests {
                 .script()
                 .contains("Register-ArgumentCompleter")
         );
+    }
+
+    #[test]
+    fn the_zsh_script_registers_itself_when_sourced() {
+        // `source <(leaf completion zsh)` runs the file outside completion, so
+        // it has to call compdef; autoloaded from $fpath it runs _leaf instead.
+        let script = Shell::Zsh.script();
+        assert!(script.contains("compdef _leaf leaf"));
+        assert!(script.contains("if [[ $funcstack[1] == _leaf ]]; then"));
     }
 
     #[test]
